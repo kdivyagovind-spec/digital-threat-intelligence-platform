@@ -5,7 +5,8 @@
       var cases=[];
       var selectedId=null;
       var localChanges=false;
-      function syncCasesToServer(){return fetch("/api/investigations",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({cases:cases})}).then(function(r){if(!r.ok)throw new Error("Database save failed");return r.json()})}
+      var useLocalApi=location.hostname==="127.0.0.1"||location.hostname==="localhost";
+      function syncCasesToServer(){if(!useLocalApi)return Promise.resolve({saved:cases.length,storage:"browser"});return fetch("/api/investigations",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({cases:cases})}).then(function(r){if(!r.ok)throw new Error("Database save failed");return r.json()})}
       var activeSources=new Set(["text"]);
       try{
         var saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
@@ -13,7 +14,7 @@
       }catch(e){cases=[]}
       function esc(value){return String(value==null?"":value).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
       function toast(message){var el=document.getElementById("toast");el.textContent=message;el.style.display="block";window.clearTimeout(toast.timer);toast.timer=window.setTimeout(function(){el.style.display="none"},2400)}
-      function save(){localChanges=true;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cases))}catch(e){toast("Could not save the local backup.")}updateCount();syncCasesToServer().catch(function(){toast("Database connection lost; a browser backup was saved.")})}
+      function save(){localChanges=true;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cases))}catch(e){toast("Could not save in this browser. Check available storage.")}updateCount();syncCasesToServer().catch(function(){toast("Database connection lost; a browser backup was saved.")})}
       function updateCount(){document.getElementById("caseCountNav").textContent=cases.length?"("+cases.length+")":"";document.getElementById("headerCaseCount").textContent=cases.length}
       function navigate(page){
         document.body.classList.toggle("home",page==="investigate");
@@ -180,7 +181,8 @@
       });
       updateCount();
       document.body.classList.remove("home");renderDashboard();syncSourceCards();
-      fetch("/api/investigations").then(function(r){if(!r.ok)throw new Error("Could not read project database");return r.json()}).then(function(data){
+      if(!useLocalApi){document.getElementById("storageModeLabel").textContent="This browser only";document.getElementById("storageNote").textContent="Checks run in your browser. Saved cases stay in this browser only; no live threat feed is connected."}
+      if(useLocalApi)fetch("/api/investigations").then(function(r){if(!r.ok)throw new Error("Could not read project database");return r.json()}).then(function(data){
         if(localChanges)return syncCasesToServer();
         var serverCases=Array.isArray(data.cases)?data.cases:[];
         if(serverCases.length){cases=serverCases;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cases))}catch(e){}}

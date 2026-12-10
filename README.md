@@ -12,6 +12,10 @@ A local classroom demo for investigating suspicious messages, links, emails, QR 
 
 No npm packages or third-party Python packages are required. The server binds to localhost for a single-computer demonstration; it is not a public deployment.
 
+## Deploy the frontend on Vercel
+
+This project’s Python API and SQLite database are for local classroom use. To publish the interactive frontend on Vercel, import this GitHub repository and set the Vercel **Root Directory** to `frontend`. Leave the framework preset as **Other**, with no build command and no output directory. The hosted version runs its checks in the browser and saves cases in that visitor’s browser storage. Cases are not shared with other visitors and are not saved in the project SQLite database. The local `run.bat` workflow continues to use Python and SQLite.
+
 ## Project layout
 
 - `frontend/` — page structure, styles, browser interactions, synthetic demo file.
@@ -47,4 +51,4 @@ The tests use temporary SQLite files and do not change the demo database.
 
 ## Data and safety
 
-All data is kept on the computer running the server unless someone deliberately exposes the server or shares the database. There is no login or multi-user access control in this classroom build. Do not put real passwords, OTPs, full payment card numbers, or government ID numbers into demo cases. Do not upload private evidence to a public server.
+For the local version, data stays on the computer running the server unless someone deliberately exposes the server or shares the database. The Vercel frontend stores cases in browser storage on each visitor’s device. There is no login or multi-user access control in this classroom build. Do not put real passwords, OTPs, full payment card numbers, or government ID numbers into demo cases. Do not upload private evidence to a public server.
